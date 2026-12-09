@@ -172,13 +172,20 @@
     showStatus('Отправляем заявку…');
 
     try {
+      const isFormSubmit = new URL(endpoint, window.location.href).origin === 'https://formsubmit.co';
+      const headers = {'Content-Type': 'application/json', 'Accept': 'application/json'};
+      // FormSubmit's CORS policy does not allow the custom idempotency header.
+      if (!isFormSubmit) headers['Idempotency-Key'] = payload.leadId;
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json', 'Idempotency-Key': payload.leadId},
+        headers,
         body: JSON.stringify(payload)
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.accepted === false) throw new Error(result.message || `HTTP ${response.status}`);
+      const result = await response.json();
+      const accepted = isFormSubmit
+        ? result?.success === true || result?.success === 'true'
+        : result && result.accepted !== false;
+      if (!response.ok || !accepted) throw new Error(result?.message || `HTTP ${response.status}`);
 
       const goalKey = `pravostate_goal_${payload.leadId}`;
       if (!sessionStorage.getItem(goalKey)) {
