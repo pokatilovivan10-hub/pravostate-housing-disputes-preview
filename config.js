@@ -3,5 +3,5 @@ window.PRAVOSTATE_CONFIG = {
   phoneHref: '+79683587814',
   whatsappUrl: 'https://wa.me/79683587814',
   formEndpoint: 'https://status-prava-lead-relay.pokatilovivan10.chatgpt.site/api/lead',
-  metricaId: ''
+  metricaId: '114871542'
 };
